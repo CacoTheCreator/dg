@@ -12,6 +12,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="/azul.css" />
+  <link rel="stylesheet" href="/resenas.css?v=20261213" />
   <style>
     /* ── Lo propio de la votación ───────────────────────────────────────── */
     .lectura {
@@ -302,6 +303,12 @@
         </p>
       </div>
     </section>
+
+    <!-- Reseñas de personajes serios: las arma /resenas.js. La marca
+         escondida la pone al día el Worker con el interruptor del soft. -->
+    <div class="resenas" data-resenas>
+      <span hidden class="firma--bloqueada" data-bloqueo="pistacho_bloqueado"></span>
+    </div>
   </main>
 
   <footer>
@@ -632,5 +639,6 @@
     })();
   </script>
   <script src="/azul.js"></script>
+  <script src="/resenas.js?v=20261213" defer></script>
 </body>
 </html>

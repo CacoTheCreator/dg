@@ -12,6 +12,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="/azul.css" />
+  <link rel="stylesheet" href="/resenas.css?v=20261213" />
   <style>
     /* ───────────────────────────────────────────────────────────────────
        LA PÁGINA ES UN HELADO
@@ -372,6 +373,12 @@
         </div>
       </div>
     </section>
+
+    <!-- Reseñas de personajes serios: las arma /resenas.js. La marca
+         escondida la pone al día el Worker con el interruptor del soft. -->
+    <div class="resenas" data-resenas>
+      <span hidden class="firma--bloqueada" data-bloqueo="pistacho_bloqueado"></span>
+    </div>
   </main>
 
   <footer>
@@ -381,6 +388,7 @@
   </footer>
 
   <script src="/azul.js"></script>
+  <script src="/resenas.js?v=20261213" defer></script>
   <script>
     /* El cono se mide sobre la página armada, no sobre un alto supuesto.
        Dos números lo definen: `R`, el medio ancho del borde de arriba, y
