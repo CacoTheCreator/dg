@@ -73,6 +73,7 @@ Archivos servidos al público:
 - `previews/index.html` — index de la sección WIP
 - `previews/hang-tag-vol4/index.html` — preview del hang tag del Vol. 4
 - `LogoTDG.svg`, `robots.txt`, `img/*`
+- `favicon.ico` (16, 32 y 48), `icon-192.png` y `apple-touch-icon.png`: campo cobalto con el lettering blanco. Se regeneran con `python3 scripts/hacer_iconos.py .` desde la máscara que va dentro de `LogoTDG.svg`. Google Search no acepta SVG como favicon (solo BMP, GIF, ICO, PNG, JPEG, PPM y TIFF): con el SVG solo, el buscador mostraba el globo genérico. No volver a declarar el SVG como único ícono.
 
 Archivos NO servidos (excluidos via `.assetsignore`):
 - `recursos/` — fotos crudas / referencias / archivos fuente pesados
