@@ -118,21 +118,60 @@
     .tarifa .pie { margin-top: 14px; font-size: 15px; opacity: .78; line-height: 1.45; }
 
     /* Reseñas inventadas por el equipo. Las notas imposibles (media estrella,
-       siete de cinco) son parte del chiste y avisan solas que esto es broma.
-       Sin datos estructurados de reseña a propósito: Google no debe leer esto
-       como la nota del local. */
-    .resenas { margin-top: 48px; }
+       seis y siete de cinco) son parte del chiste y avisan solas que esto es
+       broma. Sin datos estructurados de reseña a propósito: Google no debe
+       leer esto como la nota del local. */
+    .resenas { padding: 28px 0 44px; }
+    .resenas-cabeza {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+    }
     .resenas h2 { font-size: 22px; line-height: 1; }
     .resenas .aviso { margin-top: 10px; font-size: 15px; color: var(--celeste-claro); }
-    .resenas .reja {
-      margin-top: 22px;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    .cinta-pausa {
+      font: inherit; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: var(--tracking-dato); color: var(--papel);
+      background: none; border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 8px 12px; cursor: pointer;
     }
+    .cinta-pausa:focus-visible { outline: 3px solid var(--celeste-claro); outline-offset: 3px; }
+
+    /* Dos cintas a sangre, una de ida y otra de vuelta. Sin guion o con el
+       movimiento reducido se quedan quietas y se recorren de lado. */
+    .cinta { margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .cinta-fila { overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; scrollbar-width: thin; }
+    .cinta-pista { display: flex; width: max-content; padding-left: max(20px, env(safe-area-inset-left, 0px)); }
+    .cinta-pista .resena { width: 260px; flex: none; margin-right: 18px; }
+    @media (max-width: 480px) { .cinta-pista .resena { width: 236px; margin-right: 14px; } }
+
+    .cinta--viva .cinta-fila { overflow: hidden; }
+    .cinta--viva .cinta-pista {
+      padding-left: 0;
+      animation: cinta var(--duracion, 80s) linear infinite;
+      will-change: transform;
+    }
+    .cinta--viva .cinta-fila--vuelta .cinta-pista { animation-direction: reverse; }
+    @keyframes cinta {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(calc(-1 * var(--tramo, 0px)), 0, 0); }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .cinta--viva .cinta-fila:hover .cinta-pista { animation-play-state: paused; }
+    }
+    .cinta--quieta .cinta-pista,
+    .cinta--fuera .cinta-pista { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) {
+      .cinta--viva .cinta-pista { animation: none; }
+    }
+
     .resena h3 { font-size: 19px; line-height: 1.1; }
     .resena .estrellas { display: flex; flex-wrap: wrap; gap: 2px; color: var(--cobalto); }
     .resena .estrellas svg { width: 17px; height: 17px; display: block; }
+    .resena .estrellas--bloqueada { filter: blur(2.5px); opacity: 0.6; }
     .resena p { font-size: 15px; font-weight: 400; line-height: 1.4; color: var(--tinta-prof); }
     .resena .pie .codigo { white-space: nowrap; }
+    /* El panel desbloqueó el soft: su reseña de «sigo bloqueado» se retira. */
+    .resena[data-bloqueo]:not(.firma--bloqueada) { display: none; }
   </style>
 </head>
 <body>
@@ -283,29 +322,38 @@
           <p style="margin-top: 16px; font-size: 15px">Conecta tu tarjeta y elige el sabor que se queda. Un voto por DailyBack.</p>
         </div>
 
-        <div class="resenas">
-          <!-- Estrellas de la sección. Rellenos en currentColor porque `<use>`
-               no hereda clases; el recorte de la media va fuera del symbol. -->
-          <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
-            <defs>
-              <clipPath id="estrella-mitad"><rect x="0" y="0" width="12" height="24" /></clipPath>
-              <symbol id="estrella-llena" viewBox="0 0 24 24">
-                <path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
-              </symbol>
-              <symbol id="estrella-vacia" viewBox="0 0 24 24">
-                <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
-              </symbol>
-              <symbol id="estrella-media" viewBox="0 0 24 24">
-                <path fill="currentColor" clip-path="url(#estrella-mitad)" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
-                <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
-              </symbol>
-            </defs>
-          </svg>
+      </div>
 
-          <h2>Reseñas que nos inventamos</h2>
-          <p class="aviso">Las escribimos nosotros mientras se nos enfriaba el café.</p>
+      <div class="resenas">
+        <!-- Estrellas de la sección. Rellenos en currentColor porque `<use>`
+             no hereda clases; el recorte de la media va fuera del symbol. -->
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="estrella-mitad"><rect x="0" y="0" width="12" height="24" /></clipPath>
+            <symbol id="estrella-llena" viewBox="0 0 24 24">
+              <path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+            </symbol>
+            <symbol id="estrella-vacia" viewBox="0 0 24 24">
+              <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+            </symbol>
+            <symbol id="estrella-media" viewBox="0 0 24 24">
+              <path fill="currentColor" clip-path="url(#estrella-mitad)" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+              <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+            </symbol>
+          </defs>
+        </svg>
 
-          <div class="reja">
+        <div class="ancho resenas-cabeza">
+          <div>
+            <h2>Reseñas que nos inventamos</h2>
+            <p class="aviso">Las escribimos nosotros mientras se nos enfriaba el café.</p>
+          </div>
+          <button class="cinta-pausa" type="button" aria-pressed="false" hidden>Pausar</button>
+        </div>
+
+        <div class="cinta">
+          <div class="cinta-fila">
+            <div class="cinta-pista">
 
             <article class="ficha resena">
               <div class="cuerpo">
@@ -318,6 +366,37 @@
                   <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
                 </span>
                 <p>«Paso el día entero en la vereda invitando a entrar y nadie me ha traído uno.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">1 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Un maní con nombre de persona</h3>
+                <span class="estrellas" role="img" aria-label="6 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                </span>
+                <p>«Me pusieron Enrique y ahora me saludan por la calle.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">6 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>El sol de las tres de la tarde</h3>
+                <span class="estrellas" role="img" aria-label="1 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Hago todo lo posible por derretirlos y siempre me ganan.»</p>
                 <div class="pie"><span class="codigo">Inventada</span><span class="codigo">1 de 5</span></div>
               </div>
             </article>
@@ -339,6 +418,149 @@
 
             <article class="ficha resena">
               <div class="cuerpo">
+                <h3>Una nube con forma de cono</h3>
+                <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                </span>
+                <p>«Me pasé la tarde encima del local tratando de parecerme.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">5 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Una pasa al ron</h3>
+                <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                </span>
+                <p>«Me bañaron en ron y nadie me juzgó.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">5 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>La vitrina</h3>
+                <span class="estrellas" role="img" aria-label="4 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Todo el día me pegan la nariz. En la noche me limpian y vuelta a empezar.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">4 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Una lúcuma</h3>
+                <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                </span>
+                <p>«Me dicen Locura y por fin alguien me entiende.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">5 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena firma--bloqueada" data-bloqueo="pistacho_bloqueado">
+              <div class="cuerpo">
+                <h3>El soft de pistacho</h3>
+                <span class="estrellas estrellas--bloqueada" role="img" aria-label="Nota todavía bloqueada">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Sigo detrás del vidrio borroso esperando mi turno.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">Bloqueada</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Un cono vacío</h3>
+                <span class="estrellas" role="img" aria-label="2 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Me dejaron para el final, como siempre.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">2 de 5</span></div>
+              </div>
+            </article>
+
+            </div>
+          </div>
+
+          <div class="cinta-fila cinta-fila--vuelta">
+            <div class="cinta-pista">
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Un pingüino de Humboldt, de paso</h3>
+                <span class="estrellas" role="img" aria-label="7 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                </span>
+                <p>«Por fin algo a mi temperatura.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">7 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Una servilleta</h3>
+                <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                </span>
+                <p>«Cada vez que alguien pide Chocolate me gano el sueldo.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">5 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Una hoja de menta</h3>
+                <span class="estrellas" role="img" aria-label="4 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Me pusieron chips encima y por fin tengo personalidad.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">4 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
                 <h3>Un cortado olvidado en la mesa</h3>
                 <span class="estrellas" role="img" aria-label="2 de 5 estrellas">
                   <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
@@ -349,6 +571,36 @@
                 </span>
                 <p>«Me pidieron primero y me dejaron enfriar por un Enrique.»</p>
                 <div class="pie"><span class="codigo">Inventada</span><span class="codigo">2 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Una piña sin corona</h3>
+                <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                </span>
+                <p>«Me sacaron la corona y me sentí reina igual.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">5 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Un limón</h3>
+                <span class="estrellas" role="img" aria-label="3 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Me hicieron pie. Todavía lo estoy procesando.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">3 de 5</span></div>
               </div>
             </article>
 
@@ -369,21 +621,35 @@
 
             <article class="ficha resena">
               <div class="cuerpo">
-                <h3>Un pingüino de Humboldt, de paso</h3>
-                <span class="estrellas" role="img" aria-label="7 de 5 estrellas">
+                <h3>Un vasito</h3>
+                <span class="estrellas" role="img" aria-label="4 de 5 estrellas">
                   <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
                   <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Llego entero a la casa. Las fotos se las dejo al cono.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">4 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Una galleta partida</h3>
+                <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
                   <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
                   <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
                   <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
                   <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
                   <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
                 </span>
-                <p>«Por fin algo a mi temperatura.»</p>
-                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">7 de 5</span></div>
+                <p>«Me rompieron en pedacitos para el Cookies &amp; cream. Cero rencor.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">5 de 5</span></div>
               </div>
             </article>
 
+            </div>
           </div>
         </div>
       </div>
@@ -396,6 +662,83 @@
       <span class="dato"><a href="/laconsola/">Jugar mientras →</a> · <a href="https://www.instagram.com/dailygrind.cl/">@dailygrind.cl ↗</a></span>
     </div>
   </footer>
+  <script>
+    /* Las cintas de reseñas. Repite cada cinta las veces que haga falta para
+       que nunca se vea el final y la mueve exactamente un tramo, así el salto
+       del bucle no se nota. Con movimiento reducido no hace nada y las cintas
+       quedan quietas, recorribles de lado. */
+    (function () {
+      "use strict";
+      var cinta = document.querySelector(".cinta");
+      var boton = document.querySelector(".cinta-pausa");
+      if (!cinta || !window.matchMedia) return;
+      var reducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var pistas = Array.prototype.slice.call(cinta.querySelectorAll(".cinta-pista"));
+      pistas.forEach(function (p) { p._originales = Array.prototype.slice.call(p.children); });
+
+      function armar() {
+        cinta.classList.remove("cinta--viva");
+        pistas.forEach(function (p) {
+          Array.prototype.slice.call(p.querySelectorAll("[data-copia]")).forEach(function (n) {
+            n.parentNode.removeChild(n);
+          });
+        });
+        if (boton) boton.hidden = reducido.matches;
+        if (reducido.matches) return;
+        var vista = cinta.clientWidth;
+        pistas.forEach(function (p, i) {
+          var tramo = 0;
+          p._originales.forEach(function (n) {
+            if (!n.offsetWidth) return; // escondida, como el soft cuando se desbloquea
+            tramo += n.offsetWidth + parseFloat(getComputedStyle(n).marginRight || 0);
+          });
+          if (!tramo) return;
+          var vueltas = Math.max(1, Math.ceil(vista / tramo));
+          for (var k = 0; k < vueltas; k++) {
+            p._originales.forEach(function (n) {
+              var copia = n.cloneNode(true);
+              copia.setAttribute("aria-hidden", "true");
+              copia.setAttribute("data-copia", "");
+              p.appendChild(copia);
+            });
+          }
+          p.style.setProperty("--tramo", tramo + "px");
+          // Más lenta en teléfono: la ficha cruza una pantalla angosta y
+          // la cita tiene que alcanzar a leerse antes de salir.
+          var velocidad = (i ? 30 : 36) * (vista < 600 ? 0.72 : 1);
+          p.style.setProperty("--duracion", Math.round(tramo / velocidad) + "s");
+        });
+        void cinta.offsetWidth;
+        cinta.classList.add("cinta--viva");
+      }
+
+      if (boton) {
+        boton.addEventListener("click", function () {
+          var quieta = cinta.classList.toggle("cinta--quieta");
+          boton.setAttribute("aria-pressed", quieta ? "true" : "false");
+          boton.textContent = quieta ? "Seguir" : "Pausar";
+        });
+      }
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (e) {
+          cinta.classList.toggle("cinta--fuera", !e[0].isIntersecting);
+        }).observe(cinta);
+      }
+
+      var ancho = window.innerWidth, espera;
+      window.addEventListener("resize", function () {
+        if (window.innerWidth === ancho) return; // la barra del teléfono cambia el alto
+        ancho = window.innerWidth;
+        clearTimeout(espera);
+        espera = setTimeout(armar, 200);
+      });
+      if (reducido.addEventListener) reducido.addEventListener("change", armar);
+      else if (reducido.addListener) reducido.addListener(armar);
+
+      armar();
+    })();
+  </script>
   <script src="/azul.js"></script>
 </body>
 </html>
