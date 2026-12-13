@@ -116,6 +116,23 @@
       font-size: clamp(44px, 12vw, 72px); line-height: 1; margin-top: 4px;
     }
     .tarifa .pie { margin-top: 14px; font-size: 15px; opacity: .78; line-height: 1.45; }
+
+    /* Reseñas inventadas por el equipo. Las notas imposibles (media estrella,
+       siete de cinco) son parte del chiste y avisan solas que esto es broma.
+       Sin datos estructurados de reseña a propósito: Google no debe leer esto
+       como la nota del local. */
+    .resenas { margin-top: 48px; }
+    .resenas h2 { font-size: 22px; line-height: 1; }
+    .resenas .aviso { margin-top: 10px; font-size: 15px; color: var(--celeste-claro); }
+    .resenas .reja {
+      margin-top: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+    .resena h3 { font-size: 19px; line-height: 1.1; }
+    .resena .estrellas { display: flex; flex-wrap: wrap; gap: 2px; color: var(--cobalto); }
+    .resena .estrellas svg { width: 17px; height: 17px; display: block; }
+    .resena p { font-size: 15px; font-weight: 400; line-height: 1.4; color: var(--tinta-prof); }
+    .resena .pie .codigo { white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -264,6 +281,110 @@
             <a class="boton boton--linea" href="/nicetomeat">La casa que nos recibe →</a>
           </div>
           <p style="margin-top: 16px; font-size: 15px">Conecta tu tarjeta y elige el sabor que se queda. Un voto por DailyBack.</p>
+        </div>
+
+        <div class="resenas">
+          <!-- Estrellas de la sección. Rellenos en currentColor porque `<use>`
+               no hereda clases; el recorte de la media va fuera del symbol. -->
+          <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="estrella-mitad"><rect x="0" y="0" width="12" height="24" /></clipPath>
+              <symbol id="estrella-llena" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+              </symbol>
+              <symbol id="estrella-vacia" viewBox="0 0 24 24">
+                <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+              </symbol>
+              <symbol id="estrella-media" viewBox="0 0 24 24">
+                <path fill="currentColor" clip-path="url(#estrella-mitad)" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+                <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" />
+              </symbol>
+            </defs>
+          </svg>
+
+          <h2>Reseñas que nos inventamos</h2>
+          <p class="aviso">Las escribimos nosotros mientras se nos enfriaba el café.</p>
+
+          <div class="reja">
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>La paloma de la vereda</h3>
+                <span class="estrellas" role="img" aria-label="1 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Paso el día entero en la vereda invitando a entrar y nadie me ha traído uno.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">1 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Una vainilla de supermercado</h3>
+                <span class="estrellas" role="img" aria-label="Media estrella de 5">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-media"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Me parece de muy mal gusto que exista algo llamado Anti vainilla.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">½ de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Un cortado olvidado en la mesa</h3>
+                <span class="estrellas" role="img" aria-label="2 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-vacia"/></svg>
+                </span>
+                <p>«Me pidieron primero y me dejaron enfriar por un Enrique.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">2 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Un perro de Los Leones</h3>
+                <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                </span>
+                <p>«Me sirvieron agua en un pocillo y me rascaron la oreja. Vuelvo el martes.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">5 de 5</span></div>
+              </div>
+            </article>
+
+            <article class="ficha resena">
+              <div class="cuerpo">
+                <h3>Un pingüino de Humboldt, de paso</h3>
+                <span class="estrellas" role="img" aria-label="7 de 5 estrellas">
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                  <svg viewBox="0 0 24 24"><use href="#estrella-llena"/></svg>
+                </span>
+                <p>«Por fin algo a mi temperatura.»</p>
+                <div class="pie"><span class="codigo">Inventada</span><span class="codigo">7 de 5</span></div>
+              </div>
+            </article>
+
+          </div>
         </div>
       </div>
     </section>
