@@ -1,0 +1,73 @@
+/* Reseñas de personajes serios — la sección que comparten la carta, la casa
+   y la votación. La arma /resenas.js dentro de `<div class="resenas"
+   data-resenas>`. Va aparte de azul.css porque solo la usan esas páginas.
+   Los nombres de clase llevan prefijo propio: la votación ya tiene un
+   `.aviso` en versal chica para los mensajes del voto. */
+
+.resenas { padding: 28px 0 44px; }
+.resenas-cabeza {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.resenas h2 { font-size: 22px; line-height: 1; }
+.resenas-invita { margin-top: 10px; font-size: 15px; color: var(--celeste-claro); }
+.resenas-boton { margin-top: 16px; }
+
+.cinta-pausa {
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-dato);
+  color: var(--papel);
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.cinta-pausa:focus-visible { outline: 3px solid var(--celeste-claro); outline-offset: 3px; }
+
+/* Dos cintas a sangre, una de ida y otra de vuelta, sin degradado en los
+   bordes: en Estudio Azul la tinta llega al borde. Con el movimiento
+   reducido se quedan quietas y se recorren de lado. */
+.cinta { margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+.cinta-fila { overflow-x: auto; overflow-y: hidden; padding-bottom: 8px; scrollbar-width: thin; }
+.cinta-pista {
+  display: flex;
+  width: max-content;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+}
+.cinta-pista .resena { width: 260px; flex: none; margin-right: 18px; }
+@media (max-width: 480px) {
+  .cinta-pista .resena { width: 236px; margin-right: 14px; }
+}
+
+.cinta--viva .cinta-fila { overflow: hidden; }
+.cinta--viva .cinta-pista {
+  padding-left: 0;
+  animation: cinta var(--duracion, 80s) linear infinite;
+  will-change: transform;
+}
+.cinta--viva .cinta-fila--vuelta .cinta-pista { animation-direction: reverse; }
+@keyframes cinta {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(-1 * var(--tramo, 0px)), 0, 0); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .cinta--viva .cinta-fila:hover .cinta-pista { animation-play-state: paused; }
+}
+.cinta--quieta .cinta-pista,
+.cinta--fuera .cinta-pista { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cinta--viva .cinta-pista { animation: none; }
+}
+
+.resena h3 { font-size: 19px; line-height: 1.1; }
+.resena .estrellas { display: flex; flex-wrap: wrap; gap: 2px; color: var(--cobalto); }
+.resena .estrellas svg { width: 17px; height: 17px; display: block; }
+.resena .estrellas--bloqueada { filter: blur(2.5px); opacity: 0.6; }
+.resena p { font-size: 15px; font-weight: 400; line-height: 1.4; color: var(--tinta-prof); }
+.resena .pie .codigo { white-space: nowrap; }
